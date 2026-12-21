@@ -33,7 +33,12 @@ function render() {
 }
 form.addEventListener('submit',event=>{event.preventDefault();if(store.add(input.value)){input.value='';render();}});
 form.querySelector('button').disabled=true;
-try {store=await fetchTasks();} catch {status.textContent='Сервер недоступен. Можно работать с локальным списком.';}
+if (location.hostname.endsWith('.github.io')) {
+  store = createTaskStore([{id:1,title:'Проверить граничные значения',completed:true},{id:2,title:'Написать тесты',completed:false}]);
+  status.textContent='Демонстрационный режим. Задачи доступны в течение сеанса.';
+} else {
+  try {store=await fetchTasks();} catch {status.textContent='Сервер недоступен. Можно работать с локальным списком.';}
+}
 form.querySelector('button').disabled=false;render();
 </script>
 </html>
