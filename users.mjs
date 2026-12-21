@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+const users = [{id:1,name:'Анна',age:22},{id:2,name:'Борис',age:30},{id:3,name:'Вера',age:19}];
+const findUser = (list,id) => list.find(user => user.id === id);
+const adults = list => list.filter(user => user.age >= 21);
+const names = list => list.map(user => user.name);
+const byAge = list => [...list].sort((a,b) => a.age-b.age);
+const averageAge = list => list.length ? list.reduce((sum,user)=>sum+user.age,0)/list.length : null;
+assert.equal(findUser(users,2).name,'Борис');
+assert.equal(findUser(users,99),undefined);
+assert.deepEqual(names(adults(users)),['Анна','Борис']);
+assert.deepEqual(names(byAge(users)),['Вера','Анна','Борис']);
+assert.deepEqual(names(users),['Анна','Борис','Вера']);
+assert.equal(averageAge([]),null);
+assert.equal(averageAge(users),71/3);
+console.log('7 checks passed');

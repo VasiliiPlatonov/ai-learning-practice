@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Список задач</title>
+<style>body{font:18px system-ui;max-width:680px;margin:40px auto;padding:16px}button,input{font:inherit;margin:4px}li{margin:12px 0}button{cursor:pointer}</style>
+<h1>Список задач</h1>
+<form id="add-form"><label>Новая задача <input id="task-input" required></label><button>Добавить</button></form>
+<p id="status" role="status"></p><ul id="tasks"></ul>
+<script type="module">
+import {createTaskStore,fetchTasks} from './task-store.mjs';
+let store = createTaskStore();
+const list = document.querySelector('#tasks');
+const status = document.querySelector('#status');
+const form = document.querySelector('#add-form');
+const input = document.querySelector('#task-input');
+function button(label, action) {
+  const el=document.createElement('button'); el.textContent=label; el.addEventListener('click',action); return el;
+}
+function render() {
+  list.replaceChildren();
+  for (const task of store.tasks) {
+    const row=document.createElement('li');
+    if (store.editing?.id===task.id) {
+      const edit=document.createElement('input'); edit.value=task.title; edit.setAttribute('aria-label','Редактирование задачи');
+      row.append(edit,button('Сохранить',()=>{if(store.save(edit.value))render();}),button('Отмена',()=>{store.cancel();render();}));
+    } else {
+      const check=document.createElement('input'); check.type='checkbox'; check.checked=task.completed; check.setAttribute('aria-label',task.title);
+      check.addEventListener('change',()=>{store.toggle(task.id);render();});
+      const label=document.createElement('span'); label.textContent=task.title; if(task.completed)label.style.textDecoration='line-through';
+      row.append(check,label,button('Редактировать',()=>{store.startEditing(task.id);render();}),button('Удалить',()=>{store.remove(task.id);render();}));
+    }
+    list.append(row);
+  }
+}
+form.addEventListener('submit',event=>{event.preventDefault();if(store.add(input.value)){input.value='';render();}});
+form.querySelector('button').disabled=true;
+try {store=await fetchTasks();} catch {status.textContent='Сервер недоступен. Можно работать с локальным списком.';}
+form.querySelector('button').disabled=false;render();
+</script>
+</html>

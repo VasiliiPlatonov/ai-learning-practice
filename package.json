@@ -1,0 +1,1 @@
+{"name":"ai-learning-practice","private":true,"scripts":{"test":"node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"},"jest":{"testMatch":["**/*.jest.cjs"]},"devDependencies":{"jest":"^30.0.0"}}
